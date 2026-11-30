@@ -25,6 +25,7 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
   document.head.appendChild(st);
 
   const fallback = () => {
+    if (debug) console.log('call fontawesome fallback');
     document.fonts.ready.then(async () => {
       const major = await kitMajor(baseFallbackPath, kitID);
       if (!major) {

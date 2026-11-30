@@ -3,7 +3,28 @@ export function faKit(kitID, baseFallbackPath, fileName = 'all.min.js', debug = 
     s.src = `https://kit.fontawesome.com/${kitID}.js`;
     s.crossOrigin = 'anonymous';
     document.head.appendChild(s);
+    /**
+     * In case we reply on .sr-conly which was perviously supplied by fontawesom 5
+     * we will add it in a style tag.
+     */
+    const srOnly = `
+  .sr-only {
+    border: 0;
+    clip: rect(0,0,0,0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }`;
+    const st = document.createElement('style');
+    st.setAttribute('type', 'text/css');
+    st.innerText = srOnly;
+    document.head.appendChild(st);
     const fallback = () => {
+        if (debug)
+            console.log('call fontawesome fallback');
         document.fonts.ready.then(async () => {
             const major = await kitMajor(baseFallbackPath, kitID);
             if (!major) {

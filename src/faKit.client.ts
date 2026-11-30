@@ -1,4 +1,4 @@
-export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.min.js', debug = 0): void {
+export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.min.css', debug = 0): void {
   const debugVerbose = debug === 2;
 
   const s = document.createElement('script');

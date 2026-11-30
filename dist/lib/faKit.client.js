@@ -1,4 +1,4 @@
-export function faKit(kitID, baseFallbackPath, fileName = 'all.min.js', debug = 0) {
+export function faKit(kitID, baseFallbackPath, fileName = 'all.min.css', debug = 0) {
     const debugVerbose = debug === 2;
     const s = document.createElement('script');
     s.src = `https://kit.fontawesome.com/${kitID}.js`;

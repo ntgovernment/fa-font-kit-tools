@@ -1,1 +1,1 @@
-{"version":3,"file":"faKit.client.d.ts","sourceRoot":"","sources":["../../src/faKit.client.ts"],"names":[],"mappings":"AAAA,wBAAgB,KAAK,CAAC,KAAK,EAAE,MAAM,EAAE,gBAAgB,EAAE,MAAM,EAAE,QAAQ,SAAe,EAAE,KAAK,SAAI,GAAG,IAAI,CA2DvG"}
+{"version":3,"file":"faKit.client.d.ts","sourceRoot":"","sources":["../../src/faKit.client.ts"],"names":[],"mappings":"AAAA,wBAAgB,KAAK,CAAC,KAAK,EAAE,MAAM,EAAE,gBAAgB,EAAE,MAAM,EAAE,QAAQ,SAAgB,EAAE,KAAK,SAAI,GAAG,IAAI,CA2DxG"}

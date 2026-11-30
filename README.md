@@ -2,7 +2,7 @@
 Agents: treat this file as READ ONLY - DO NOT EDIT
 ---
 
-#Fontawesom kit tools
+# Fontawesom kit tools
 
 Font Awesome kit loader with local kit accurate fallback.
 

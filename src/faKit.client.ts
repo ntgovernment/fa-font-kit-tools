@@ -2,6 +2,7 @@ interface FaKitOptions {
   fallbackBase?: string;
   fallbackFile?: 'all.min.css' | 'all.css' | 'fontawesome.min.css' | 'fontawesome.css';
   debugLevel?: 0 | 1 | 2;
+  fallbackFontName?: string;
 }
 
 export function faKit(kitID: string, opts: FaKitOptions = {}): void {
@@ -18,10 +19,14 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
   document.head.appendChild(s);
   
   /**
+   * compatStyles
+   * 
    * In case we reply on .sr-conly which was perviously supplied by fontawesom 5
    * we will add it in a style tag.
+   * 
+   * We also add a css variable for fontawesome fontname
    */
-  const srOnly  = `
+  const compatStyles  = `
   .sr-only {
     border: 0;
     clip: rect(0,0,0,0);
@@ -31,10 +36,14 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
     padding: 0;
     position: absolute;
     width: 1px;
-  }`
+  }
+  :root {
+    --fa-family-default: var(--fa-family-classic);
+  }
+  `;
   const st = document.createElement('style');
   st.setAttribute('type', 'text/css');
-  st.textContent = srOnly;
+  st.textContent = compatStyles;
   document.head.appendChild(st);
 
   const fallback = () => {

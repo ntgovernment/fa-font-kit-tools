@@ -34,7 +34,7 @@ export function faKit(kitID, baseFallbackPath, fileName = 'all.min.js', debug = 
             }
             document.fonts.load(`1px "Font Awesome ${major} Pro"`)
                 .then((results) => {
-                if (!results)
+                if (!results.length)
                     throw new Error('Fontawesome cdn failed');
                 if (debug)
                     console.log('Fontawesome cdn loaded');

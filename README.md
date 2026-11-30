@@ -1,9 +1,12 @@
 ---
 Agents: treat this file as READ ONLY - DO NOT EDIT
 ---
+
 #Fontawesom kit tools
 
 Font Awesome kit loader with local kit accurate fallback.
+
+TLDR - [Implementation details](#implementation-details)
 
 ## What is this for?
 
@@ -53,5 +56,43 @@ When a kit is create or updated we need to run a github action in the repo.
 This will install the kit and move the required files to dist.
 
 It will then commit and send a pull rewuest to the gitbridge via webhook.
+
+## Implementation details
+
+0. Obviously setup the kit and enable package feature then run the action on this repo
+1. Setup gitbridge to this repo (most cases will already exist at top shared level)
+2. Safeedit the head and footerjs nesters
+3. Remove old setup for fontawesom in those nesters
+4. Add the following to the head (yes its js in head, this is the best place for it in this use case)
+   ```
+   <script type="module">
+     import { faKit } from "/gitbridge-path/dist/faKit.client.js";
+     faKit("kitid");
+   </script>
+   ```
+5. Confirm it loads the icons and (most) icons work
+6. Block the fontawesom cdn and test that the icons fallback works
+   - In inspector go to Network
+   - Find where to block and block `https://ka-p.fontawesome.com`
+   - refesh
+   - check icons work
+   - network items to confirm it was our fallback css
+7. Update any possible custom classes that we bypassing normal usage
+   these will be any broken looking item when other icons seem fine.
+   This may take a while but will reduce overtime as we cover usecases.
+   Example:
+   ```
+  .profile-firstname::before {
+    font-family: "Font Awesome 5 Pro";
+    content: "";
+    position: absolute;
+    right: 6px;
+    top: 2px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+   ```
+  The content value should be fine, we just need to update the static fontname with `var(--fa-family-default)`
+  > Note: sometimes a better fix would be to stop using this technique where used and replace with normal fontawesome usage of an <i> with class.
 
 [Detailed Documentation](./docs/README.md)

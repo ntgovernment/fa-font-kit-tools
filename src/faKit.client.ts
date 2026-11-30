@@ -4,15 +4,11 @@ interface FaKitOptions {
   debugLevel?: 0 | 1 | 2;
 }
 
-export function faKit(kitID: string, opts: FaKitOptions = {
-  fallbackBase:  new URL('../', import.meta.url).href.replace(/\/$/, ''),
-  fallbackFile: 'all.min.css',
-  debugLevel: 0
-}): void {
+export function faKit(kitID: string, opts: FaKitOptions = {}): void {
   const {
-    fallbackBase,
-    fallbackFile,
-    debugLevel
+    fallbackBase = new URL('../', import.meta.url).href.replace(/\/$/, ''),
+    fallbackFile = 'all.min.css',
+    debugLevel = 0
   } = opts;
   const debugVerbose = debugLevel === 2;
 
@@ -44,7 +40,7 @@ export function faKit(kitID: string, opts: FaKitOptions = {
   const fallback = () => {
     if (debugVerbose) console.log('call fontawesome fallback');
     document.fonts.ready.then(async () => {
-      const major = await kitMajor(fallbackBase!, kitID);
+      const major = await kitMajor(fallbackBase, kitID);
       if (!major) {
         if (debugVerbose) console.log('Fontawesome fallback kit version not found');
         return;

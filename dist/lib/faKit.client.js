@@ -1,9 +1,5 @@
-export function faKit(kitID, opts = {
-    fallbackBase: new URL('../', import.meta.url).href.replace(/\/$/, ''),
-    fallbackFile: 'all.min.css',
-    debugLevel: 0
-}) {
-    const { fallbackBase, fallbackFile, debugLevel } = opts;
+export function faKit(kitID, opts = {}) {
+    const { fallbackBase = new URL('../', import.meta.url).href.replace(/\/$/, ''), fallbackFile = 'all.min.css', debugLevel = 0 } = opts;
     const debugVerbose = debugLevel === 2;
     const s = document.createElement('script');
     s.src = `https://kit.fontawesome.com/${kitID}.js`;

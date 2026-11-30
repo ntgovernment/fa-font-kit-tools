@@ -6,7 +6,7 @@ Font Awesome kits normally load from `https://kit.fontawesome.com/{token}.js`. T
 
 Two programs do that work:
 
-- [`src/faKit.client.ts`](../src/faKit.client.ts) runs in the browser. It injects the CDN kit script, looks up the kit's major version, and adds a local stylesheet if `document.fonts.load` rejects.
+- [`src/faKit.client.ts`](../src/faKit.client.ts) runs in the browser. It injects the CDN kit script, looks up the kit's major version, and adds a local stylesheet if `document.fonts.load` rejects or returns no faces.
 - [`src/buildKits.ts`](../src/buildKits.ts) runs in Node. It lists kits on the Font Awesome account, installs each `@awesome.me/kit-{token}` package, and writes the fallback CSS and webfonts into `dist/`.
 
 [`src/GQLClient.client.ts`](../src/GQLClient.client.ts) is the API client the build uses to list kits. It can also list family styles and run GraphQL introspection. See [Font Awesome API](font-awesome-api.md).

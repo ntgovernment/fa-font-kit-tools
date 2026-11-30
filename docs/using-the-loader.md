@@ -8,33 +8,47 @@
 <script type="module">
   import { faKit } from "/assets/fa-font-kit/dist/lib/faKit.client.js";
 
-  faKit("00b1b3bcf8", "/assets/fa-font-kit/dist");
+  faKit("00b1b3bcf8");
 </script>
 ```
 
-`baseFallbackPath` is the URL of the published `dist/` directory. The loader joins that path with a single slash, so omit a trailing slash.
+By default, the loader resolves the published `dist/` URL from `import.meta.url`, assuming the module is in `dist/lib/`. If a bundler moves or combines the module, set `fallbackBase` explicitly to the published `dist/` URL.
 
-The third argument is the file name inside `dist/kit-{token}/`. The build writes the kit's `all*` and `fontawesome*` stylesheets there, including `all.css`, `all.min.css`, `fontawesome.css`, and `fontawesome.min.css` when the package contains them. Pass one of those names. The function default is `all.min.js`, and that file is not part of the kit output.
+```js
+faKit("00b1b3bcf8", {
+  fallbackBase: "/assets/fa-font-kit/dist",
+  fallbackFile: "all.css",
+  debugLevel: 2,
+});
+```
 
 ## Arguments
 
 ```ts
-faKit(kitID: string, baseFallbackPath: string, fileName = "all.min.js", debug = false): void
+faKit(kitID: string, opts?: {
+  fallbackBase?: string;
+  fallbackFile?: "all.min.css" | "all.css" | "fontawesome.min.css" | "fontawesome.css";
+  debugLevel?: 0 | 1 | 2;
+}): void
 ```
 
 | Argument | Role |
 | --- | --- |
 | `kitID` | Font Awesome kit token, for example `41b791824a` |
-| `baseFallbackPath` | URL prefix for `kit-versions.json` and `kit-{token}/` |
-| `fileName` | Stylesheet file to add when the CDN font does not load. Use `all.min.css`, `all.css`, `fontawesome.min.css`, or `fontawesome.css` |
-| `debug` | When `true`, writes loader progress to `console.log` |
+| `opts.fallbackBase` | URL prefix for `kit-versions.json` and `kit-{token}/`. Defaults to the parent of the module's directory. Omit a trailing slash when overriding it |
+| `opts.fallbackFile` | Stylesheet file inside `kit-{token}/`. Defaults to `all.min.css`; the build copies the listed files when the kit package contains them |
+| `opts.debugLevel` | `0` (default) disables logs; `1` logs successful loads; `2` also logs fallback checks and errors |
 
-`debug` logs:
+At debug level `1` or `2`:
 
-- `Fontawesome fallback kit version not found` when `kit-versions.json` cannot be read or does not list the token
-- `Fontawesome cdn loaded` when `document.fonts.load` fulfills
-- `Load Fontawesome fallback` when that call rejects, before the stylesheet is inserted
+- `Fontawesome cdn loaded` when `document.fonts.load` returns at least one face
 - `Fontawesome fallback loaded` from the stylesheet `onload` handler
+
+At debug level `2` only:
+
+- `call fontawesome fallback` when the fallback check starts, not when the stylesheet is loaded
+- `Fontawesome fallback kit version not found` when `kit-versions.json` cannot be read or does not list the token
+- The font error and `Load Fontawesome fallback` when the font load rejects or returns no faces
 
 ## What the call does
 
@@ -46,7 +60,7 @@ faKit(kitID: string, baseFallbackPath: string, fileName = "all.min.js", debug = 
 
 3. Waits for `document.fonts.ready`. That promise stays pending while the document is still loading, stylesheets are pending, or layout might still request a font. Chrome does not fulfill it until the window `load` event has finished.
 
-4. Fetches `{baseFallbackPath}/kit-versions.json`. The body is a map of major version to kit tokens:
+4. Fetches `{fallbackBase}/kit-versions.json`. The body is a map of major version to kit tokens:
 
    ```json
    {
@@ -57,10 +71,10 @@ faKit(kitID: string, baseFallbackPath: string, fileName = "all.min.js", debug = 
 
 5. Uses the first major key whose array includes `kitID`. Fetches that fail, non-OK responses, and a token that is not listed all stop the fallback. The CDN script tag from step 1 stays in the page.
 
-6. Calls `document.fonts.load` with `1px "Font Awesome {major} Pro"`. The family name always uses the Pro suffix. A fulfilled promise is treated as a successful CDN load, and no stylesheet is added. A rejected promise adds:
+6. Calls `document.fonts.load` with `1px "Font Awesome {major} Pro"`. The family name always uses the Pro suffix. A non-empty result is treated as a successful CDN load. A rejected promise or empty result adds:
 
    ```html
-   <link rel="stylesheet" href="{baseFallbackPath}/kit-{kitID}/{fileName}">
+   <link rel="stylesheet" href="{fallbackBase}/kit-{kitID}/{fallbackFile}">
    ```
 
 The loader does not listen for the kit script's own `load` or `error` events. `fonts.load` is what decides between the CDN face and the local stylesheet.

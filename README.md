@@ -30,8 +30,7 @@ At site you would use the `faKit.client.js` in head or file loaded in head.
 <head>
   <script type="module">
     import { faKit } from "/gitbridge-path/dist/faKit.client.js";
-
-    faKit("%global_site_metadata_faKitID%", "/gitbridge-path/dist");
+    faKit("kitid");
   </script>
 </head>
 ```

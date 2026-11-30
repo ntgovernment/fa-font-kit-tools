@@ -1,5 +1,20 @@
-export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.min.css', debug = 0): void {
-  const debugVerbose = debug === 2;
+interface FaKitOptions {
+  fallbackBase?: string;
+  fallbackFile?: 'all.min.css' | 'all.css' | 'fontawesome.min.css' | 'fontawesome.css';
+  debugLevel?: 0 | 1 | 2;
+}
+
+export function faKit(kitID: string, opts: FaKitOptions = {
+  fallbackBase:  new URL('../', import.meta.url).href.replace(/\/$/, ''),
+  fallbackFile: 'all.min.css',
+  debugLevel: 0
+}): void {
+  const {
+    fallbackBase,
+    fallbackFile,
+    debugLevel
+  } = opts;
+  const debugVerbose = debugLevel === 2;
 
   const s = document.createElement('script');
   s.src = `https://kit.fontawesome.com/${kitID}.js`;
@@ -29,7 +44,7 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
   const fallback = () => {
     if (debugVerbose) console.log('call fontawesome fallback');
     document.fonts.ready.then(async () => {
-      const major = await kitMajor(baseFallbackPath, kitID);
+      const major = await kitMajor(fallbackBase!, kitID);
       if (!major) {
         if (debugVerbose) console.log('Fontawesome fallback kit version not found');
         return;
@@ -37,7 +52,7 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
       document.fonts.load(`1px "Font Awesome ${major} Pro"`)
         .then((results) => {
           if (!results.length) throw new Error('Fontawesome cdn failed');
-          if (debug) console.log('Fontawesome cdn loaded');
+          if (debugLevel) console.log('Fontawesome cdn loaded');
         })
         .catch((err) => {
           if (debugVerbose) {
@@ -46,8 +61,8 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
           }
           const l = document.createElement('link');
           l.rel = 'stylesheet';
-          l.href = `${baseFallbackPath}/kit-${kitID}/${fileName}`;
-          if (debug) l.onload = () => { console.log('Fontawesome fallback loaded'); };
+          l.href = `${fallbackBase}/kit-${kitID}/${fallbackFile}`;
+          if (debugLevel) l.onload = () => { console.log('Fontawesome fallback loaded'); };
           document.head.appendChild(l);
         });
     });

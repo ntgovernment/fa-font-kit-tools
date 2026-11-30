@@ -1,5 +1,10 @@
-export function faKit(kitID, baseFallbackPath, fileName = 'all.min.css', debug = 0) {
-    const debugVerbose = debug === 2;
+export function faKit(kitID, opts = {
+    fallbackBase: new URL('../', import.meta.url).href.replace(/\/$/, ''),
+    fallbackFile: 'all.min.css',
+    debugLevel: 0
+}) {
+    const { fallbackBase, fallbackFile, debugLevel } = opts;
+    const debugVerbose = debugLevel === 2;
     const s = document.createElement('script');
     s.src = `https://kit.fontawesome.com/${kitID}.js`;
     s.crossOrigin = 'anonymous';
@@ -27,7 +32,7 @@ export function faKit(kitID, baseFallbackPath, fileName = 'all.min.css', debug =
         if (debugVerbose)
             console.log('call fontawesome fallback');
         document.fonts.ready.then(async () => {
-            const major = await kitMajor(baseFallbackPath, kitID);
+            const major = await kitMajor(fallbackBase, kitID);
             if (!major) {
                 if (debugVerbose)
                     console.log('Fontawesome fallback kit version not found');
@@ -37,7 +42,7 @@ export function faKit(kitID, baseFallbackPath, fileName = 'all.min.css', debug =
                 .then((results) => {
                 if (!results.length)
                     throw new Error('Fontawesome cdn failed');
-                if (debug)
+                if (debugLevel)
                     console.log('Fontawesome cdn loaded');
             })
                 .catch((err) => {
@@ -47,8 +52,8 @@ export function faKit(kitID, baseFallbackPath, fileName = 'all.min.css', debug =
                 }
                 const l = document.createElement('link');
                 l.rel = 'stylesheet';
-                l.href = `${baseFallbackPath}/kit-${kitID}/${fileName}`;
-                if (debug)
+                l.href = `${fallbackBase}/kit-${kitID}/${fallbackFile}`;
+                if (debugLevel)
                     l.onload = () => { console.log('Fontawesome fallback loaded'); };
                 document.head.appendChild(l);
             });

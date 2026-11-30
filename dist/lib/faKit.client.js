@@ -1,4 +1,5 @@
-export function faKit(kitID, baseFallbackPath, fileName = 'all.min.js', debug = false) {
+export function faKit(kitID, baseFallbackPath, fileName = 'all.min.js', debug = 0) {
+    const debugVerbose = debug === 2;
     const s = document.createElement('script');
     s.src = `https://kit.fontawesome.com/${kitID}.js`;
     s.crossOrigin = 'anonymous';
@@ -23,12 +24,12 @@ export function faKit(kitID, baseFallbackPath, fileName = 'all.min.js', debug = 
     st.textContent = srOnly;
     document.head.appendChild(st);
     const fallback = () => {
-        if (debug)
+        if (debugVerbose)
             console.log('call fontawesome fallback');
         document.fonts.ready.then(async () => {
             const major = await kitMajor(baseFallbackPath, kitID);
             if (!major) {
-                if (debug)
+                if (debugVerbose)
                     console.log('Fontawesome fallback kit version not found');
                 return;
             }
@@ -40,7 +41,7 @@ export function faKit(kitID, baseFallbackPath, fileName = 'all.min.js', debug = 
                     console.log('Fontawesome cdn loaded');
             })
                 .catch((err) => {
-                if (debug) {
+                if (debugVerbose) {
                     console.error(err);
                     console.log('Load Fontawesome fallback');
                 }
@@ -50,8 +51,6 @@ export function faKit(kitID, baseFallbackPath, fileName = 'all.min.js', debug = 
                 if (debug)
                     l.onload = () => { console.log('Fontawesome fallback loaded'); };
                 document.head.appendChild(l);
-                if (debug)
-                    console.log('should be in head', l);
             });
         });
     };

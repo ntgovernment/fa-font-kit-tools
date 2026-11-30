@@ -1,4 +1,6 @@
-export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.min.js', debug = false): void {
+export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.min.js', debug = 0): void {
+  const debugVerbose = debug === 2;
+
   const s = document.createElement('script');
   s.src = `https://kit.fontawesome.com/${kitID}.js`;
   s.crossOrigin = 'anonymous';
@@ -25,11 +27,11 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
   document.head.appendChild(st);
 
   const fallback = () => {
-    if (debug) console.log('call fontawesome fallback');
+    if (debugVerbose) console.log('call fontawesome fallback');
     document.fonts.ready.then(async () => {
       const major = await kitMajor(baseFallbackPath, kitID);
       if (!major) {
-        if (debug) console.log('Fontawesome fallback kit version not found');
+        if (debugVerbose) console.log('Fontawesome fallback kit version not found');
         return;
       }
       document.fonts.load(`1px "Font Awesome ${major} Pro"`)
@@ -38,7 +40,7 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
           if (debug) console.log('Fontawesome cdn loaded');
         })
         .catch((err) => {
-          if (debug) {
+          if (debugVerbose) {
             console.error(err);
             console.log('Load Fontawesome fallback');
           }
@@ -47,7 +49,6 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
           l.href = `${baseFallbackPath}/kit-${kitID}/${fileName}`;
           if (debug) l.onload = () => { console.log('Fontawesome fallback loaded'); };
           document.head.appendChild(l);
-          if (debug) console.log('should be in head', l);
         });
     });
   };

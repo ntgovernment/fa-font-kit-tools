@@ -21,7 +21,7 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
   }`
   const st = document.createElement('style');
   st.setAttribute('type', 'text/css');
-  st.innerText = srOnly;
+  st.textContent = srOnly;
   document.head.appendChild(st);
 
   const fallback = () => {
@@ -37,13 +37,17 @@ export function faKit(kitID: string, baseFallbackPath: string, fileName = 'all.m
           if (!results) throw new Error('Fontawesome cdn failed');
           if (debug) console.log('Fontawesome cdn loaded');
         })
-        .catch(() => {
-          if (debug) console.log('Load Fontawesome fallback');
+        .catch((err) => {
+          if (debug) {
+            console.error(err);
+            console.log('Load Fontawesome fallback');
+          }
           const l = document.createElement('link');
           l.rel = 'stylesheet';
           l.href = `${baseFallbackPath}/kit-${kitID}/${fileName}`;
           if (debug) l.onload = () => { console.log('Fontawesome fallback loaded'); };
           document.head.appendChild(l);
+          if (debug) console.log('should be in head', l);
         });
     });
   };

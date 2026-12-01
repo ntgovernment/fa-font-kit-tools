@@ -5,7 +5,14 @@ interface FaKitOptions {
   fallbackFontName?: string;
 }
 
+const rootClass = {
+  add: (cls = '') => document.documentElement.classList.add(cls),
+  remove: (cls = '') => document.documentElement.classList.remove(cls)
+};
+
 export function faKit(kitID: string, opts: FaKitOptions = {}): void {
+  rootClass.add('fa-loading');
+  
   const {
     fallbackBase = new URL('../', import.meta.url).href.replace(/\/$/, ''),
     fallbackFile = 'all.min.css',
@@ -58,6 +65,8 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
         .then((results) => {
           if (!results.length) throw new Error('Fontawesome cdn failed');
           if (debugLevel) console.log('Fontawesome cdn loaded');
+          rootClass.remove('fa-loading');
+          rootClass.add('fa-loaded');
         })
         .catch((err) => {
           if (debugVerbose) {
@@ -67,7 +76,11 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
           const l = document.createElement('link');
           l.rel = 'stylesheet';
           l.href = `${fallbackBase}/kit-${kitID}/${fallbackFile}`;
-          if (debugLevel) l.onload = () => { console.log('Fontawesome fallback loaded'); };
+          l.onload = () => { 
+            if (debugLevel) console.log('Fontawesome fallback loaded');
+            rootClass.remove('fa-loading');
+            rootClass.add('fa-loaded');
+          };
           document.head.appendChild(l);
         });
     });

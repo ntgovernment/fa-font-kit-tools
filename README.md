@@ -59,6 +59,16 @@ It will then commit and send a pull rewuest to the gitbridge via webhook.
 
 ## Implementation details
 
+### Preparation
+
+For each site of the shared / inherited system:
+Set any variables that may result in the old font familly still being referenced.
+Example - for ntgcentral and intranets edit the variables.scss
+```
+$AU-font-icons: var(--fa-family-default, "Font Awesome 5 Pro");
+```
+The process may differ in other scopes. 
+
 0. Obviously setup the kit and enable package feature then run the action on this repo
 1. Setup gitbridge to this repo (most cases will already exist at top shared level)
 2. Safeedit the head and footerjs nesters
@@ -79,20 +89,26 @@ It will then commit and send a pull rewuest to the gitbridge via webhook.
    - network items to confirm it was our fallback css
 7. Update any possible custom classes that we bypassing normal usage
    these will be any broken looking item when other icons seem fine.
-   This may take a while but will reduce overtime as we cover usecases.
-   Example:
-   ```
-  .profile-firstname::before {
-    font-family: "Font Awesome 5 Pro";
-    content: "";
-    position: absolute;
-    right: 6px;
-    top: 2px;
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-   ```
-  The content value should be fine, we just need to update the static fontname with `var(--fa-family-default)`
-  > Note: sometimes a better fix would be to stop using this technique where used and replace with normal fontawesome usage of an <i> with class.
+   7.1.
+    Thhis should have been covered in prep work.
+    Change the sass variable to use the css var
+    `$AU-font-icons: var(--fa-family-default, "Font Awesome 5 Pro");`
+   7.2.
+    If 7.1 didnt fix all...
+    This may take a while but will reduce overtime as we cover usecases.
+    Example:
+    ```
+    .profile-firstname::before {
+      font-family: "Font Awesome 5 Pro";
+      content: "";
+      position: absolute;
+      right: 6px;
+      top: 2px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    ```
+    The content value should be fine, we just need to update the static fontname with `var(--fa-family-default)`
+    > Note: sometimes a better fix would be to stop using this technique where used and replace with normal fontawesome usage of an <i> with class.
 
 [Detailed Documentation](./docs/README.md)

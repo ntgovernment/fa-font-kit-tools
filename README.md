@@ -69,6 +69,44 @@ $AU-font-icons: var(--fa-family-default, "Font Awesome 5 Pro");
 ```
 The process may differ in other scopes. 
 
+Also styles like these help prevent flash of unstyled
+```
+[class*="fa-"],
+a.dropdown,
+.ntgc-btn--tertiary {
+    &::before {
+        min-width: var(--fa-width, 1.25em);
+        visibility: visible;
+    }
+    html:not(.fa-loaded):not(.fa-loading) &::before {
+        animation: faVisibilityFallback 1s;
+    }
+    html.fa-loading &::before {
+        visibility: hidden;
+    }
+    html.fa-loaded &::before {
+        visibility: visible;
+    }
+}
+
+@keyframes faVisibilityFallback {
+    0%, 99% {
+        visibility: hidden;
+    }
+}
+
+.sr-only {
+    border: 0;
+    clip: rect(0,0,0,0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }
+```
+
 0. Obviously setup the kit and enable package feature then run the action on this repo
 1. Setup gitbridge to this repo (most cases will already exist at top shared level)
 2. Safeedit the head and footerjs nesters

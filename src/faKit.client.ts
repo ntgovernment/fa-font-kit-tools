@@ -38,6 +38,7 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
       if (rafEnabled) requestAnimationFrame(rafChecker);
     };
     rafEnabled = true;
+    setTimeout(() => { rafEnabled = false }, 10000);
     requestAnimationFrame(rafChecker);
   }
 
@@ -95,7 +96,6 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
           if (debugLevel) console.log('Fontawesome cdn loaded');
           rootClass.remove('fa-loading');
           rootClass.add('fa-loaded');
-          rafEnabled = false;
         })
         .catch((err) => {
           if (debugVerbose) {
@@ -111,7 +111,6 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
             if (debugLevel) console.log('Fontawesome fallback loaded');
             rootClass.remove('fa-loading');
             rootClass.add('fa-loaded');
-            rafEnabled = false;
           };
           document.head.appendChild(l);
         });

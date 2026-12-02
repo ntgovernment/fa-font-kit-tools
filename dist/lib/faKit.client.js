@@ -24,6 +24,7 @@ export function faKit(kitID, opts = {}) {
                 requestAnimationFrame(rafChecker);
         };
         rafEnabled = true;
+        setTimeout(() => { rafEnabled = false; }, 10000);
         requestAnimationFrame(rafChecker);
     }
     const s = document.createElement('script');
@@ -83,7 +84,6 @@ export function faKit(kitID, opts = {}) {
                     console.log('Fontawesome cdn loaded');
                 rootClass.remove('fa-loading');
                 rootClass.add('fa-loaded');
-                rafEnabled = false;
             })
                 .catch((err) => {
                 if (debugVerbose) {
@@ -101,7 +101,6 @@ export function faKit(kitID, opts = {}) {
                         console.log('Fontawesome fallback loaded');
                     rootClass.remove('fa-loading');
                     rootClass.add('fa-loaded');
-                    rafEnabled = false;
                 };
                 document.head.appendChild(l);
             });

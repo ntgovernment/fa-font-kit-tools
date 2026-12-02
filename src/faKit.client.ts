@@ -42,11 +42,13 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
     requestAnimationFrame(rafChecker);
   }
 
+  let cdnScriptLoaded = false;
   const s = document.createElement('script');
   s.src = `https://kit.fontawesome.com/${kitID}.js`;
   s.crossOrigin = 'anonymous';
-  if (debugVerbose) s.onload = async () => { 
-    console.timeEnd(l_kitSciptLoad);
+  s.onload = async () => { 
+    cdnScriptLoaded = true;
+    if (debugVerbose) console.timeEnd(l_kitSciptLoad);
   };
   document.head.appendChild(s);
   
@@ -91,7 +93,7 @@ export function faKit(kitID: string, opts: FaKitOptions = {}): void {
       }
       document.fonts.load(`1px "Font Awesome ${major} Pro"`)
         .then((results) => {
-          if (!results.length) throw new Error('Fontawesome cdn failed');
+          if (!results.length) throw new Error(cdnScriptLoaded ? 'cdn script loaded, font not registered yet' : 'Fontawesome cdn failed');
           if (debugVerbose) console.timeEnd(l_fallbackChecker);
           if (debugLevel) console.log('Fontawesome cdn loaded');
           rootClass.remove('fa-loading');

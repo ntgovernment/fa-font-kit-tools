@@ -2,13 +2,37 @@ const rootClass = {
     add: (cls = '') => document.documentElement.classList.add(cls),
     remove: (cls = '') => document.documentElement.classList.remove(cls)
 };
+const l_kitSciptLoad = 'kitSciptLoad';
+const l_fallbackChecker = 'fallbackChecker';
+const l_useTheFallback = 'useTheFallback';
+const l_rafChecker = 'rafChecker';
 export function faKit(kitID, opts = {}) {
     rootClass.add('fa-loading');
     const { fallbackBase = new URL('../', import.meta.url).href.replace(/\/$/, ''), fallbackFile = 'all.min.css', debugLevel = 0 } = opts;
     const debugVerbose = debugLevel === 2;
+    let rafEnabled = false;
+    if (debugVerbose) {
+        console.time(l_kitSciptLoad);
+        console.time(l_rafChecker);
+        const rafChecker = () => {
+            const styles = document.querySelectorAll('style[id^="fa-"]');
+            if (styles.length) {
+                console.timeEnd(l_rafChecker);
+                return;
+            }
+            if (rafEnabled)
+                requestAnimationFrame(rafChecker);
+        };
+        rafEnabled = true;
+        requestAnimationFrame(rafChecker);
+    }
     const s = document.createElement('script');
     s.src = `https://kit.fontawesome.com/${kitID}.js`;
     s.crossOrigin = 'anonymous';
+    if (debugVerbose)
+        s.onload = async () => {
+            console.timeEnd(l_kitSciptLoad);
+        };
     document.head.appendChild(s);
     /**
      * compatStyles
@@ -38,8 +62,10 @@ export function faKit(kitID, opts = {}) {
     st.textContent = compatStyles;
     document.head.appendChild(st);
     const fallback = () => {
-        if (debugVerbose)
-            console.log('call fontawesome fallback');
+        if (debugVerbose) {
+            console.time(l_fallbackChecker);
+            console.log('run fontawesome fallback checker');
+        }
         document.fonts.ready.then(async () => {
             const major = await kitMajor(fallbackBase, kitID);
             if (!major) {
@@ -51,13 +77,17 @@ export function faKit(kitID, opts = {}) {
                 .then((results) => {
                 if (!results.length)
                     throw new Error('Fontawesome cdn failed');
+                if (debugVerbose)
+                    console.timeEnd(l_fallbackChecker);
                 if (debugLevel)
                     console.log('Fontawesome cdn loaded');
                 rootClass.remove('fa-loading');
                 rootClass.add('fa-loaded');
+                rafEnabled = false;
             })
                 .catch((err) => {
                 if (debugVerbose) {
+                    console.time(l_useTheFallback);
                     console.error(err);
                     console.log('Load Fontawesome fallback');
                 }
@@ -65,10 +95,13 @@ export function faKit(kitID, opts = {}) {
                 l.rel = 'stylesheet';
                 l.href = `${fallbackBase}/kit-${kitID}/${fallbackFile}`;
                 l.onload = () => {
+                    if (debugVerbose)
+                        console.timeEnd(l_useTheFallback);
                     if (debugLevel)
                         console.log('Fontawesome fallback loaded');
                     rootClass.remove('fa-loading');
                     rootClass.add('fa-loaded');
+                    rafEnabled = false;
                 };
                 document.head.appendChild(l);
             });

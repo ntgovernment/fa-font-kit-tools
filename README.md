@@ -70,6 +70,7 @@ $AU-font-icons: var(--fa-family-default, "Font Awesome 5 Pro");
 The process may differ in other scopes. 
 
 Also styles like these help prevent flash of unstyled
+Note: this already exists for NTG design system on dev as fa-fouc-prevention.css
 ```
 [class*="fa-"],
 a.dropdown,

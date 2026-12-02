@@ -61,6 +61,24 @@ It will then commit and send a pull rewuest to the gitbridge via webhook.
 
 ### Preparation
 
+#### TLDR
+Site process for internal
+
+For each site:
+- preview the site
+- edit the css/variables.scss and replace old $AU-font-icons width
+  ```
+  $AU-font-icons: var(--fa-family-default, "Font Awesome 5 Pro");
+  ```
+- hard refresh and confirm the icons still work but you see the font of the icon ::before's set to the css variable
+  > Note: sometimes you also need to edit the main css in some way ex. a comment, sometimes you even have top reparse after that and refresh.
+
+Once that is done we are ready to add the fa-font-kit-tools and configure the top level <head> nester.
+This only needs to be once unless a site has its own <head>
+
+Follow Steps 0 - 6 of detailed example bellow
+
+#### Detailed example
 For each site of the shared / inherited system:
 Set any variables that may result in the old font familly still being referenced.
 Example - for ntgcentral and intranets edit the variables.scss
@@ -69,55 +87,20 @@ $AU-font-icons: var(--fa-family-default, "Font Awesome 5 Pro");
 ```
 The process may differ in other scopes. 
 
-Also styles like these help prevent flash of unstyled
-Note: this already exists for NTG design system on dev as fa-fouc-prevention.css
-```
-[class*="fa-"],
-a.dropdown,
-.ntgc-btn--tertiary {
-    &::before {
-        min-width: var(--fa-width, 1.25em);
-        visibility: visible;
-    }
-    html:not(.fa-loaded):not(.fa-loading) &::before {
-        animation: faVisibilityFallback 1s;
-    }
-    html.fa-loading &::before {
-        visibility: hidden;
-    }
-    html.fa-loaded &::before {
-        visibility: visible;
-    }
-}
-
-@keyframes faVisibilityFallback {
-    0%, 99% {
-        visibility: hidden;
-    }
-}
-
-.sr-only {
-    border: 0;
-    clip: rect(0,0,0,0);
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    padding: 0;
-    position: absolute;
-    width: 1px;
-  }
-```
-
 0. Obviously setup the kit and enable package feature then run the action on this repo
 1. Setup gitbridge to this repo (most cases will already exist at top shared level)
 2. Safeedit the head and footerjs nesters
 3. Remove old setup for fontawesom in those nesters
 4. Add the following to the head (yes its js in head, this is the best place for it in this use case)
+   Adjust the asset id and kit ids where required
    ```
-   <script type="module">
-     import { faKit } from "/gitbridge-path/dist/faKit.client.js";
-     faKit("kitid");
-   </script>
+   <!--@@ Fontawesome NTG design system fa-fouc-prevention @@-->
+    <link href="./?a=914531" rel="stylesheet"/>
+    <!--@@ Fontawesome kit loader @@-->
+    <script type="module">
+    import { faKit } from "%globals_asset_url_with_hash:914498:dist/lib/faKit.client.js%";
+    faKit("00b1b3bcf8", {debugLevel: 1});
+    </script>
    ```
 5. Confirm it loads the icons and (most) icons work
 6. Block the fontawesom cdn and test that the icons fallback works
@@ -129,7 +112,7 @@ a.dropdown,
 7. Update any possible custom classes that we bypassing normal usage
    these will be any broken looking item when other icons seem fine.
    7.1.
-    Thhis should have been covered in prep work.
+    This should have been covered in prep work.
     Change the sass variable to use the css var
     `$AU-font-icons: var(--fa-family-default, "Font Awesome 5 Pro");`
    7.2.
